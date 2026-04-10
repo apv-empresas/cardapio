@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cardápio Premium - Dinâmico</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           1. ARQUITETURA DE CORES (EMERALD PREMIUM)
+           ========================================= */
+        :root {
+            --bg-deep: #0a0a0a;             /* Preto absoluto para máximo contraste */
+            --surface: #171717;             /* Cinza chumbo para profundidade */
+            --premium-green: #10b981;       /* Verde Esmeralda Moderno */
+            --green-glow: rgba(16, 185, 129, 0.3);
+            --text-main: #ededed;
+            --glass-bg: rgba(23, 23, 23, 0.7);
+            --glass-border: rgba(16, 185, 129, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-deep);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden; 
+            color: var(--text-main);
+        }
+
+        /* Iluminação de fundo sutil em verde */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--green-glow) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        /* =========================================
+           2. HEADER E LOGO
+           ========================================= */
+        .header-logo {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+
+        .header-logo img {
+            max-width: 160px;
+            height: auto;
+            filter: drop-shadow(0px 4px 10px rgba(0, 0, 0, 0.9));
+            transition: transform 0.3s ease;
+        }
+
+        .header-logo img:hover {
+            transform: scale(1.05);
+        }
+
+        /* =========================================
+           3. CONTROLES (GLASSMORPHISM VERDE)
+           ========================================= */
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            z-index: 100;
+            display: flex;
+            gap: 15px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        .controls button {
+            background: transparent;
+            border: 1px solid transparent;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .controls button:hover, .controls button:active {
+            border-color: var(--premium-green);
+            color: var(--premium-green);
+            background: rgba(16, 185, 129, 0.1);
+            box-shadow: 0 0 15px var(--green-glow);
+            transform: translateY(-2px);
+        }
+
+        /* =========================================
+           4. CONTAINER DO FLIPBOOK
+           ========================================= */
+        .flipbook-viewport {
+            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform-origin: center center;
+            margin-top: 50px; 
+            z-index: 10;
+            filter: drop-shadow(0 25px 50px rgba(0,0,0,0.9));
+        }
+
+        .page {
+            background-color: var(--surface);
+            position: relative;
+            overflow: hidden;
+            /* Resolve bugs de renderização 3D no Safari/iOS */
+            -webkit-transform-style: preserve-3d;
+            transform-style: preserve-3d;
+        }
+
+        .page img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* Previne o usuário de "arrastar" a imagem e quebrar o flip */
+            pointer-events: none; 
+            user-select: none;
+        }
+
+        /* Efeito de iluminação e sombra na dobra */
+        .page::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 8%;
+            background: linear-gradient(to right, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 100%);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .page.--right::after {
+            right: 0;
+            background: linear-gradient(to left, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 100%);
+        }
+        .page.--left::after {
+            left: 0;
+        }
+
+        /* =========================================
+           5. HOTSPOTS (LINKS DINÂMICOS)
+           ========================================= */
+        .hotspot-link {
+            position: absolute;
+            background: rgba(16, 185, 129, 0.05); /* Verde quase invisível */
+            border-radius: 6px;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        
+        .hotspot-link:hover {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid var(--premium-green);
+            box-shadow: 0 0 15px var(--green-glow);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-logo">
+        <img src="https://via.placeholder.com/200x60/0a0a0a/10b981.png?text=LOGO+AQUI" alt="Sua Logo">
+    </header>
+
+    <div class="flipbook-viewport" id="zoom-container">
+        <div id="flipbook">
+            <div class="page page-cover --right">
+                <img src="https://via.placeholder.com/400x600/171717/10b981.png?text=Menu+Premium" alt="Capa">
+            </div>
+
+            <div class="page --left">
+                <img src="https://via.placeholder.com/400x600/ededed/0a0a0a.png?text=Pizzas+Salgadas" alt="Página 1">
+                <a href="#" class="hotspot-link" style="top: 75%; left: 15%; width: 70%; height: 8%;" title="Pedir Agora"></a>
+            </div>
+
+            <div class="page --right">
+                <img src="https://via.placeholder.com/400x600/ededed/0a0a0a.png?text=Pizzas+Doces" alt="Página 2">
+            </div>
+
+            <div class="page page-cover --left">
+                <img src="https://via.placeholder.com/400x600/171717/10b981.png?text=Volte+Sempre" alt="Contracapa">
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prev-page" title="Página Anterior">◄</button>
+        <button id="zoom-out" title="Diminuir Zoom">➖</button>
+        <button id="zoom-in" title="Aumentar Zoom">➕</button>
+        <button id="next-page" title="Próxima Página">►</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bookContainer = document.getElementById('flipbook');
+            
+            // CONFIGURAÇÃO OTIMIZADA PARA CORREÇÃO DE BUGS DE FLIP
+            const pageFlip = new St.PageFlip(bookContainer, {
+                width: 400,
+                height: 600,
+                size: "stretch",
+                minWidth: 315,
+                maxWidth: 1000,
+                minHeight: 420,
+                maxHeight: 1350,
+                maxShadowOpacity: 0.6, 
+                showCover: true,
+                mobileScrollSupport: false,
+                usePortrait: true,        // Fundamental: Força 1 página por vez em celulares (melhor leitura)
+                flippingTime: 800,        // Tempo da animação ajustado para maior fluidez
+                swipeDistance: 30,        // Facilita o arraste com o dedo no celular
+                clickEventForward: true   // Permite que cliques passem para os links (hotspots)
+            });
+
+            pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+
+            // Botões de Navegação
+            document.getElementById('prev-page').addEventListener('click', () => pageFlip.flipPrev());
+            document.getElementById('next-page').addEventListener('click', () => pageFlip.flipNext());
+
+            // Clique nas bordas da tela (esquerda/direita) para folhear a página inteira
+            bookContainer.addEventListener('click', (e) => {
+                const rect = bookContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                
+                // Se clicar nos 15% das bordas, vira a página
+                if (x < rect.width * 0.15) {
+                    pageFlip.flipPrev();
+                } else if (x > rect.width * 0.85) {
+                    pageFlip.flipNext();
+                }
+            });
+
+            // Lógica de Zoom Escalonável e Segura
+            let currentZoom = 1;
+            const zoomContainer = document.getElementById('zoom-container');
+            const zoomStep = 0.3;
+            const maxZoom = 2.5;
+
+            function applyTransform(x, y, scale) {
+                zoomContainer.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+            }
+
+            document.getElementById('zoom-in').addEventListener('click', () => {
+                if (currentZoom < maxZoom) {
+                    currentZoom += zoomStep;
+                    applyTransform(currentX, currentY, currentZoom);
+                }
+            });
+
+            document.getElementById('zoom-out').addEventListener('click', () => {
+                if (currentZoom > 1) {
+                    currentZoom -= zoomStep;
+                    if (currentZoom <= 1) {
+                        currentZoom = 1;
+                        currentX = 0; currentY = 0; // Reseta posição ao tirar o zoom
+                    }
+                    applyTransform(currentX, currentY, currentZoom);
+                }
+            });
+
+            // Lógica de Pan (Arrastar imagem com Zoom) com Prevenção de Bugs
+            let isDragging = false;
+            let startX, startY;
+            let currentX = 0, currentY = 0;
+
+            function startDrag(clientX, clientY) {
+                if (currentZoom > 1) {
+                    isDragging = true;
+                    startX = clientX - currentX;
+                    startY = clientY - currentY;
+                    zoomContainer.style.cursor = 'grabbing';
+                }
+            }
+
+            function moveDrag(clientX, clientY) {
+                if (!isDragging || currentZoom <= 1) return;
+                currentX = clientX - startX;
+                currentY = clientY - startY;
+                applyTransform(currentX, currentY, currentZoom);
+            }
+
+            function endDrag() {
+                isDragging = false;
+                zoomContainer.style.cursor = currentZoom > 1 ? 'grab' : 'default';
+            }
+
+            // Mouse Events
+            zoomContainer.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+            window.addEventListener('mouseup', endDrag);
+
+            // Touch Events (Mobile)
+            zoomContainer.addEventListener('touchstart', (e) => startDrag(e.touches[0].clientX, e.touches[0].clientY), {passive: true});
+            zoomContainer.addEventListener('touchmove', (e) => {
+                if(currentZoom > 1) e.preventDefault(); // Impede o scroll da tela inteira quando tem zoom
+                moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, {passive: false});
+            window.addEventListener('touchend', endDrag);
+        });
+    </script>
+</body>
+</html>
